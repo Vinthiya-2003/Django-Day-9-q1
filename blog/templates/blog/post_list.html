@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Blog</title>
+  <style>
+    .container { max-width: 900px; margin: 2rem auto; font-family: system-ui, sans-serif; }
+    .filters { display: flex; gap: .75rem; margin-bottom: 1rem; }
+    .filters input, .filters select, .filters button { padding: .5rem .6rem; }
+    .post { padding: 1rem 0; border-bottom: 1px solid #eee; }
+    .muted { color: #666; font-size: .9rem; }
+    .pagination { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+    .pagination a, .pagination span { padding: .3rem .6rem; border: 1px solid #ddd; text-decoration: none; }
+    .active { background: #000; color: #fff; border-color: #000; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <form method="get" class="filters">
+    <input type="text" name="q" placeholder="Search title or content..." value="{{ q }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c.name }}" {% if selected_category == c.name %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Apply</button>
+
+    {% if q or selected_category %}
+      <a href="{% url 'post_list' %}">Clear</a>
+    {% endif %}
+  </form>
+
+  {% for post in posts %}
+    <div class="post">
+      <h2>{{ post.title }}</h2>
+      <div class="muted">
+        {{ post.category.name }} • {{ post.published_date|date:"M d, Y H:i" }}
+      </div>
+      <p>{{ post.content|truncatewords:40 }}</p>
+    </div>
+  {% empty %}
+    <p>No posts found.</p>
+  {% endfor %}
+
+  {% if is_paginated %}
+    <div class="pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page=1{{ querystring }}">&laquo; First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{{ querystring }}">Prev</a>
+      {% endif %}
+
+      {% for i in paginator.page_range %}
+        {% if i == page_obj.number %}
+          <span class="active">{{ i }}</span>
+        {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %}
+          <a href="?page={{ i }}{{ querystring }}">{{ i }}</a>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{{ querystring }}">Next</a>
+        <a href="?page={{ paginator.num_pages }}{{ querystring }}">Last &raquo;</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+</body>
+</html>
